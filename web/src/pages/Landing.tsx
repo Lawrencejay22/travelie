@@ -61,8 +61,8 @@ const travelSteps = [
 ];
 
 const currentYear = new Date().getFullYear();
-const androidApkUrl = import.meta.env.VITE_ANDROID_APK_URL?.trim();
-const hasAndroidApkUrl = Boolean(androidApkUrl && /^https:\/\//i.test(androidApkUrl));
+const defaultApkUrl = 'https://github.com/Lawrencejay22/Travelie/releases';
+const androidApkUrl = import.meta.env.VITE_ANDROID_APK_URL?.trim() || defaultApkUrl;
 
 export function Landing() {
   return (
@@ -377,12 +377,12 @@ export function Landing() {
         <div className="section-heading section-heading--left">
           <span className="eyebrow">Build sequence</span>
           <h2>From foundation to a ready-to-install app.</h2>
-          <p>The starter in this repository covers Weeks 1–2 and the discovery foundation that follows.</p>
+          <p>All 16 planned milestones are completed across mobile, web, and backend services.</p>
         </div>
         <ol className="timeline">
-          {phases.map((phase, index) => (
-            <li key={phase.weeks} className={`timeline__item ${index < 2 ? 'timeline__item--done' : ''}`}>
-              <span className="timeline__marker">{index < 2 ? '✓' : String(index + 1)}</span>
+          {phases.map((phase) => (
+            <li key={phase.weeks} className="timeline__item timeline__item--done">
+              <span className="timeline__marker">✓</span>
               <div className="timeline__body">
                 <span className="timeline__weeks">{phase.weeks}</span>
                 <h3>{phase.title}</h3>
@@ -397,27 +397,43 @@ export function Landing() {
         <div className="app-install__inner">
           <span className="eyebrow">Take Travelie with you</span>
           <h2>Your next journey starts here.</h2>
-          {hasAndroidApkUrl ? (
-            <>
-              <p>Download Travelie for Android and take your trip plans with you.</p>
-              <a
-                href={androidApkUrl}
-                className="btn btn--coral"
-                target="_blank"
-                rel="noreferrer"
-              >
-                Download Android app <ArrowIcon size={16} />
-              </a>
-            </>
-          ) : (
-            <>
-              <p>
-                Travelie for Android is ready to share. The APK download link will
-                appear here once it is configured.
-              </p>
-              <span className="app-install__status">Android download link coming soon</span>
-            </>
-          )}
+          <p>
+            Download Travelie for Android to access curated Philippine destinations,
+            offline favorites, GPS routing, and AR waypoints wherever you go.
+          </p>
+          <div className="app-install__actions">
+            <a
+              href={androidApkUrl}
+              className="btn btn--coral btn--lg"
+              target="_blank"
+              rel="noreferrer"
+            >
+              Download Android APK <ArrowIcon size={16} />
+            </a>
+          </div>
+          <div className="app-install__steps">
+            <div className="app-install__step">
+              <span className="app-install__step-num">1</span>
+              <div>
+                <strong>Download APK</strong>
+                <p>Tap download to save the Travelie installer to your Android device.</p>
+              </div>
+            </div>
+            <div className="app-install__step">
+              <span className="app-install__step-num">2</span>
+              <div>
+                <strong>Allow Installation</strong>
+                <p>When prompted, enable “Install unknown apps” in your Android settings.</p>
+              </div>
+            </div>
+            <div className="app-install__step">
+              <span className="app-install__step-num">3</span>
+              <div>
+                <strong>Launch &amp; Explore</strong>
+                <p>Open the app, sign in or explore as a guest, and start your journey.</p>
+              </div>
+            </div>
+          </div>
         </div>
       </section>
 

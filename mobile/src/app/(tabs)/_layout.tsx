@@ -1,8 +1,7 @@
 import { Ionicons } from '@expo/vector-icons';
-import { Redirect, Tabs } from 'expo-router';
-import { ActivityIndicator, View } from 'react-native';
+import { Tabs } from 'expo-router';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { colors, fonts } from '@/constants/theme';
-import { useAuth } from '@/lib/auth-context';
 
 const icons = {
   index: { active: 'compass', idle: 'compass-outline' },
@@ -13,26 +12,7 @@ const icons = {
 } as const;
 
 export default function TabsLayout() {
-  const { user, initializing } = useAuth();
-
-  if (initializing) {
-    return (
-      <View
-        style={{
-          flex: 1,
-          alignItems: 'center',
-          justifyContent: 'center',
-          backgroundColor: colors.sand,
-        }}
-      >
-        <ActivityIndicator color={colors.teal} />
-      </View>
-    );
-  }
-
-  if (!user) {
-    return <Redirect href="/" />;
-  }
+  const insets = useSafeAreaInsets();
 
   return (
     <Tabs
@@ -45,7 +25,8 @@ export default function TabsLayout() {
           borderTopColor: colors.border,
           borderTopWidth: 1,
           paddingTop: 8,
-          height: 82,
+          paddingBottom: insets.bottom,
+          height: 82 + insets.bottom,
         },
         tabBarLabelStyle: {
           fontFamily: fonts.medium,

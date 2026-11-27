@@ -133,8 +133,15 @@ export default function ProfileScreen() {
     setSigningOut(true);
     try {
       await signOut();
-      router.replace('/');
+    } catch (cause) {
+      Alert.alert(
+        'Signed out',
+        `This device was signed out, but the server could not revoke the session. ${
+          cause instanceof Error ? cause.message : 'Try again when you are online.'
+        }`,
+      );
     } finally {
+      router.replace('/(auth)/login');
       setSigningOut(false);
     }
   };

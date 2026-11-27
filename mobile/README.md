@@ -140,4 +140,4 @@ apps/mobile/
 
 - **Current State:** Destination maps, location, and camera guidance use Expo-compatible native modules.
 - The camera compass preview is not ARCore Geospatial/VPS and does not create 3D world-anchored waypoints. Production AR requires a compatible native ARCore/ARKit integration, provider configuration, an EAS development build, and on-device testing.
-- The project is pre-configured with custom scheme `travelie` and bundle identifiers (`app.travelie.mobile`) in `app.json` for **Expo Prebuild** / EAS development clients.
+- The project is pre-configured with custom scheme `travelie` and bundle identifiers (`app.travelie.mobile`) in `app.json` for **Expo Prebuild** / EAS development clients. 

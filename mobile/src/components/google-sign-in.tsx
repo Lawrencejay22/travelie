@@ -1,10 +1,7 @@
-import { useIdTokenAuthRequest } from 'expo-auth-session/providers/google';
-import { useEffect, useState } from 'react';
-import { Platform, StyleSheet, Text, View } from 'react-native';
+import { useEffect, useState, type ComponentType } from 'react';
+import { ActivityIndicator, Platform, StyleSheet, Text, View } from 'react-native';
 import { Button } from '@/components/ui/button';
 import { colors, fonts } from '@/constants/theme';
-import { useAuth } from '@/lib/auth-context';
-import { useRouter } from 'expo-router';
 
 const clientIds = {
   web: process.env.EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID,
@@ -12,75 +9,8 @@ const clientIds = {
   android: process.env.EXPO_PUBLIC_GOOGLE_ANDROID_CLIENT_ID,
 };
 
-function ConfiguredGoogleSignIn({ clientId }: { clientId: string }) {
-  const router = useRouter();
-  const { signInWithGoogle } = useAuth();
-  const [busy, setBusy] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-  const [request, response, promptAsync] = useIdTokenAuthRequest({
-    clientId,
-    webClientId: clientIds.web,
-    iosClientId: clientIds.ios,
-    androidClientId: clientIds.android,
-  });
-
-  useEffect(() => {
-    if (!response) return;
-    if (response.type !== 'success') {
-      setBusy(false);
-      if (response.type === 'error')
-        setError('Google sign-in could not be completed.');
-      return;
-    }
-
-    const idToken =
-      response.params.id_token ?? response.authentication?.idToken;
-    if (!idToken) {
-      setBusy(false);
-      setError(
-        'Google did not return an ID token. Check the OAuth client configuration.',
-      );
-      return;
-    }
-
-    setError(null);
-    signInWithGoogle(idToken)
-      .then(() => router.replace('/(tabs)'))
-      .catch((cause: unknown) =>
-        setError(
-          cause instanceof Error ? cause.message : 'Google sign-in failed.',
-        ),
-      )
-      .finally(() => setBusy(false));
-  }, [response, router, signInWithGoogle]);
-
-  const prompt = async () => {
-    setError(null);
-    setBusy(true);
-    try {
-      await promptAsync();
-    } catch (cause) {
-      setBusy(false);
-      setError(
-        cause instanceof Error
-          ? cause.message
-          : 'Google sign-in could not be started.',
-      );
-    }
-  };
-
-  return (
-    <View style={styles.wrapper}>
-      <Button
-        label="Continue with Google"
-        onPress={prompt}
-        loading={busy || !request}
-        icon="logo-google"
-        variant="secondary"
-      />
-      {error ? <Text style={styles.error}>{error}</Text> : null}
-    </View>
-  );
+interface GoogleProviderProps {
+  clientId: string;
 }
 
 export function GoogleSignIn() {
@@ -89,10 +19,55 @@ export function GoogleSignIn() {
     android: clientIds.android,
     default: clientIds.web,
   });
-  return clientId ? <ConfiguredGoogleSignIn clientId={clientId} /> : null;
+  const [Provider, setProvider] =
+    useState<ComponentType<GoogleProviderProps> | null>(null);
+  const [unavailable, setUnavailable] = useState(false);
+
+  useEffect(() => {
+    if (!clientId) return;
+
+    let active = true;
+    import('./google-sign-in-provider')
+      .then(({ GoogleSignInProvider }) => {
+        if (active) setProvider(() => GoogleSignInProvider);
+      })
+      .catch(() => {
+        if (active) setUnavailable(true);
+      });
+
+    return () => {
+      active = false;
+    };
+  }, [clientId]);
+
+  if (!clientId) return null;
+  if (Provider) return <Provider clientId={clientId} />;
+  if (unavailable) {
+    return (
+      <Text style={styles.error} accessibilityLiveRegion="polite">
+        Google sign-in is unavailable in this Expo Go runtime. You can still sign in
+        with your email and password.
+      </Text>
+    );
+  }
+
+  return (
+    <View style={styles.loading} accessibilityLabel="Loading Google sign-in">
+      <ActivityIndicator color={colors.teal} />
+    </View>
+  );
 }
 
 const styles = StyleSheet.create({
-  wrapper: { gap: 8 },
-  error: { fontFamily: fonts.body, fontSize: 12, color: colors.coral },
+  loading: {
+    minHeight: 54,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  error: {
+    fontFamily: fonts.body,
+    fontSize: 12,
+    color: colors.coral,
+    textAlign: 'center',
+  },
 });
