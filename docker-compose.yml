@@ -1,0 +1,21 @@
+services:
+  db:
+    image: postgis/postgis:16-3.4
+    container_name: travelie-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: travelie
+      POSTGRES_PASSWORD: travelie
+      POSTGRES_DB: travelie
+    ports:
+      - "5432:5432"
+    volumes:
+      - travelie-db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U travelie -d travelie"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  travelie-db-data:

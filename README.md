@@ -10,6 +10,7 @@ This monorepo houses the complete full-stack foundation described in the 16-week
 ## Table of Contents
 
 - [Overview](#overview)
+- [System Architecture](#system-architecture)
 - [Monorepo Architecture](#monorepo-architecture)
 - [Feature Status & Roadmap](#feature-status--roadmap)
 - [Prerequisites](#prerequisites)
@@ -34,9 +35,17 @@ Travelie is built to guide travelers through the Philippines with curated destin
 
 | Application | Tech Stack | Platform / Target |
 | :--- | :--- | :--- |
-| **`apps/mobile`** | Expo SDK 58 · React Native 0.88 · `expo-router` | iOS & Android (Expo Go / Dev Client) |
-| **`apps/web`** | Vite · React 19 · React Router | Modern Desktop & Mobile Browsers |
-| **`apps/api`** | NestJS 12 · Prisma 6 · PostgreSQL 16 + PostGIS | Node.js 20+ Runtime |
+| **`mobile/`** | Expo SDK 58 · React Native 0.88 · `expo-router` | iOS & Android (Expo Go / Dev Client / APK) |
+| **`web/`** | Vite · React 19 · React Router | Modern Desktop & Mobile Browsers |
+| **`api/`** | NestJS 12 · Prisma 6 · PostgreSQL 16 + PostGIS | Node.js 20+ Runtime |
+
+---
+
+## System Architecture
+
+![Travelie System Architecture](architecture-diagram.png)
+
+Travelie is designed as a cohesive, full-stack travel companion platform centered around a unified NestJS backend and PostgreSQL database with PostGIS spatial extensions. Travelers interact through the cross-platform React Native / Expo mobile application to discover curated Philippine destinations, calculate turn-by-turn routes via Google Maps, capture camera-compass AR waypoints, and manage offline trip itineraries. Administrators and content managers access a modern React / Vite web dashboard to oversee the destination CMS, moderate community reviews, and inspect system KPIs. When either client initiates a request, traffic is routed securely over HTTPS to the NestJS API gateway, which enforces JWT authentication, role-based access control, and schema validation. The API coordinates with third-party cloud services—including Google Maps for directions and OAuth for single sign-on—while persisting traveler data, destination records, and spatial geometry in PostgreSQL. This decoupled client-service architecture ensures fast query times, resilient offline-first mobile usage, and scalable cloud deployment on Vercel and Render.
 
 ---
 
@@ -44,36 +53,37 @@ Travelie is built to guide travelers through the Philippines with curated destin
 
 ```
 travelie/
-├── apps/
-│   ├── api/
-│   │   ├── prisma/
-│   │   │   ├── schema.prisma
-│   │   │   ├── migrations/
-│   │   │   └── seed.ts
-│   │   ├── public/seed/
-│   │   └── src/
-│   │       ├── auth/
-│   │       ├── users/
-│   │       ├── destinations/
-│   │       ├── favorites/
-│   │       ├── admin/
-│   │       └── prisma/
-│   ├── mobile/
-│   │   └── src/
-│   │       ├── app/
-│   │       │   ├── (auth)/
-│   │       │   ├── (tabs)/
-│   │       │   └── destination/
-│   │       ├── components/
-│   │       ├── constants/
-│   │       └── lib/
-│   └── web/
-│       └── src/
-│           ├── pages/
-│           ├── components/
-│           ├── lib/
-│           └── styles/
+├── api/
+│   ├── prisma/
+│   │   ├── schema.prisma
+│   │   ├── migrations/
+│   │   └── seed.ts
+│   ├── public/seed/
+│   └── src/
+│       ├── auth/
+│       ├── users/
+│       ├── destinations/
+│       ├── favorites/
+│       ├── admin/
+│       └── prisma/
+├── mobile/
+│   └── src/
+│       ├── app/
+│       │   ├── (auth)/
+│       │   ├── (tabs)/
+│       │   └── destination/
+│       ├── components/
+│       ├── constants/
+│       └── lib/
+├── web/
+│   └── src/
+│       ├── pages/
+│       ├── components/
+│       ├── lib/
+│       └── styles/
+├── architecture-diagram.png
 ├── docker-compose.yml
+├── render.yaml
 └── package.json
 ```
 
